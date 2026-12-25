@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Hara.API.DTOs;
+using Hara.API.Models;
 using Hara.API.Services;
 
 namespace Hara.API.Controllers;
@@ -37,7 +38,13 @@ public class PlacesController : ControllerBase
     [HttpGet("mood/{mood}")]
     public async Task<IActionResult> GetPlacesByMood(string mood)
     {
-        var places = await _placeService.GetPlacesByMoodAsync(mood);
+        if (int.TryParse(mood, out _) || !Enum.TryParse<MoodType>(mood, ignoreCase: true, out var moodType))
+        {
+            var allowed = string.Join(", ", Enum.GetNames<MoodType>());
+            return BadRequest(new { message = $"Unknown mood '{mood}'. Allowed: {allowed}" });
+        }
+
+        var places = await _placeService.GetPlacesByMoodAsync(moodType.ToString());
         return Ok(places);
     }
 
@@ -45,30 +52,20 @@ public class PlacesController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreatePlace([FromBody] CreatePlaceRequest request)
     {
-        try
-        {
-            var place = await _placeService.CreatePlaceAsync(request);
-            return CreatedAtAction(nameof(GetPlaceById), new { id = place.Id }, place);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var place = await _placeService.CreatePlaceAsync(request);
+        return CreatedAtAction(nameof(GetPlaceById), new { id = place.Id }, place);
     }
 
     [Authorize]
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdatePlace(int id, [FromBody] CreatePlaceRequest request)
     {
-        try
+        var place = await _placeService.UpdatePlaceAsync(id, request);
+        if (place == null)
         {
-            var place = await _placeService.UpdatePlaceAsync(id, request);
-            return Ok(place);
+            return NotFound(new { message = "Place not found" });
         }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        return Ok(place);
     }
 
     [Authorize]

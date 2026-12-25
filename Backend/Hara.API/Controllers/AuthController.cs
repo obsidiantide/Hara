@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Hara.API.DTOs;
+using Hara.API.Exceptions;
 using Hara.API.Services;
 
 namespace Hara.API.Controllers;
@@ -23,9 +24,9 @@ public class AuthController : ControllerBase
             var response = await _authService.RegisterAsync(request);
             return Ok(response);
         }
-        catch (Exception ex)
+        catch (EmailAlreadyExistsException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return Conflict(new { message = ex.Message });
         }
     }
 
@@ -37,9 +38,9 @@ public class AuthController : ControllerBase
             var response = await _authService.LoginAsync(request);
             return Ok(response);
         }
-        catch (Exception ex)
+        catch (InvalidCredentialsException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return Unauthorized(new { message = ex.Message });
         }
     }
 }

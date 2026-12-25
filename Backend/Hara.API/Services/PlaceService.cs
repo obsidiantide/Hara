@@ -50,12 +50,12 @@ public class PlaceService : IPlaceService
         return MapToDto(createdPlace);
     }
 
-    public async Task<PlaceDto> UpdatePlaceAsync(int id, CreatePlaceRequest request)
+    public async Task<PlaceDto?> UpdatePlaceAsync(int id, CreatePlaceRequest request)
     {
         var place = await _placeRepository.GetByIdAsync(id);
         if (place == null)
         {
-            throw new Exception("Place not found");
+            return null;
         }
 
         place.Name = request.Name;

@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Hara.API.DTOs;
+using Hara.API.Exceptions;
 using Hara.API.Models;
 using Hara.API.Repositories;
 
@@ -23,7 +24,7 @@ public class AuthService : IAuthService
     {
         if (await _userRepository.EmailExistsAsync(request.Email))
         {
-            throw new Exception("Email already exists");
+            throw new EmailAlreadyExistsException(request.Email);
         }
 
         var user = new User
@@ -55,7 +56,7 @@ public class AuthService : IAuthService
         
         if (user == null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
         {
-            throw new Exception("Invalid email or password");
+            throw new InvalidCredentialsException();
         }
 
         var token = GenerateJwtToken(user);

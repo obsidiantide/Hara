@@ -56,6 +56,27 @@ The API will be available at:
 - `PUT /api/places/{id}` - Update place (requires auth)
 - `DELETE /api/places/{id}` - Delete place (requires auth)
 
+### Validation and error responses
+
+Request bodies are validated before they reach the services. Invalid input
+returns `400 Bad Request` with a standard `ValidationProblemDetails` body
+listing the failing fields under `errors`.
+
+| Request | Rules |
+|---------|-------|
+| Register | `name` 2–100 chars, valid `email` (max 100), `password` 8–128 chars |
+| Login | valid `email`, non-empty `password` |
+| Create/update place | `name` ≤ 200, `description` ≤ 1000, `category` ≤ 50, `address` ≤ 300 (all required); `latitude` −90..90, `longitude` −180..180, `rating` 0..5; `moodTags` non-empty, unique, each one of the moods above |
+
+Other errors use a `{ "message": "..." }` body:
+
+| Status | When |
+|--------|------|
+| `400` | `GET /api/places/mood/{mood}` with an unknown mood (matching is case-insensitive) |
+| `401` | Login with a wrong email or password, or a protected endpoint without a valid token |
+| `404` | Place id does not exist (`GET`, `PUT`, `DELETE`) |
+| `409` | Register with an email that is already taken |
+
 ## Project Structure
 
 ```

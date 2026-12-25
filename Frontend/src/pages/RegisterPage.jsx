@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import Container from '../components/Container'
 import Button from '../components/Button'
 
@@ -25,8 +25,8 @@ const RegisterPage = () => {
       return
     }
 
-    if (password.length < 6) {
-      setError('password must be at least 6 characters')
+    if (password.length < 8) {
+      setError('password must be at least 8 characters')
       return
     }
 

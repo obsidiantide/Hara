@@ -8,6 +8,6 @@ public interface IPlaceService
     Task<PlaceDto?> GetPlaceByIdAsync(int id);
     Task<IEnumerable<PlaceDto>> GetPlacesByMoodAsync(string mood);
     Task<PlaceDto> CreatePlaceAsync(CreatePlaceRequest request);
-    Task<PlaceDto> UpdatePlaceAsync(int id, CreatePlaceRequest request);
+    Task<PlaceDto?> UpdatePlaceAsync(int id, CreatePlaceRequest request);
     Task<bool> DeletePlaceAsync(int id);
 }
