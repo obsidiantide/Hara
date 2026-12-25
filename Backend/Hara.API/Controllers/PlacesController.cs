@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Hara.API.DTOs;
+using Hara.API.Models;
 using Hara.API.Services;
 
 namespace Hara.API.Controllers;
@@ -37,7 +38,13 @@ public class PlacesController : ControllerBase
     [HttpGet("mood/{mood}")]
     public async Task<IActionResult> GetPlacesByMood(string mood)
     {
-        var places = await _placeService.GetPlacesByMoodAsync(mood);
+        if (int.TryParse(mood, out _) || !Enum.TryParse<MoodType>(mood, ignoreCase: true, out var moodType))
+        {
+            var allowed = string.Join(", ", Enum.GetNames<MoodType>());
+            return BadRequest(new { message = $"Unknown mood '{mood}'. Allowed: {allowed}" });
+        }
+
+        var places = await _placeService.GetPlacesByMoodAsync(moodType.ToString());
         return Ok(places);
     }
 
