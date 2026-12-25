@@ -45,30 +45,20 @@ public class PlacesController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreatePlace([FromBody] CreatePlaceRequest request)
     {
-        try
-        {
-            var place = await _placeService.CreatePlaceAsync(request);
-            return CreatedAtAction(nameof(GetPlaceById), new { id = place.Id }, place);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var place = await _placeService.CreatePlaceAsync(request);
+        return CreatedAtAction(nameof(GetPlaceById), new { id = place.Id }, place);
     }
 
     [Authorize]
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdatePlace(int id, [FromBody] CreatePlaceRequest request)
     {
-        try
+        var place = await _placeService.UpdatePlaceAsync(id, request);
+        if (place == null)
         {
-            var place = await _placeService.UpdatePlaceAsync(id, request);
-            return Ok(place);
+            return NotFound(new { message = "Place not found" });
         }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        return Ok(place);
     }
 
     [Authorize]
